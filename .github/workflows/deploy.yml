@@ -1,0 +1,20 @@
+name: Deploy to GitHub Pages
+on: { push: { branches: [main] }, workflow_dispatch: {} }
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages }
+jobs:
+  deploy:
+    if: github.event.repository.has_pages # skipped until Pages is turned on
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm test
+      - run: |
+          mkdir out && cp -r index.html app.css sw.js manifest.webmanifest js fonts icons out/
+          sed -i "s/VERSION = 'dev'/VERSION = '${GITHUB_SHA::8}'/" out/sw.js
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: out }
+      - id: d
+        uses: actions/deploy-pages@v4
