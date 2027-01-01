@@ -4,7 +4,7 @@ permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages }
 jobs:
   deploy:
-    if: github.event.repository.has_pages # skipped until Pages is turned on
+    if: github.event.repository.has_pages || github.event_name == 'workflow_dispatch' # pushes skip until Pages is on
     runs-on: ubuntu-latest
     environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
     steps:
