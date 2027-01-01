@@ -1,7 +1,10 @@
 // All data lives on the phone, in localStorage, under one key.
 import { SLOTS, SLOT_IDS, freshSlots, MOVES, DAYS } from './program.js';
 const KEY = 'sixteen.v1';
-const blank = () => ({ v: 1, ready: false, goal: 3, unit: 'kg', sound: true, count: 0, slots: freshSlots(), sessions: [], body: [], habits: {}, live: null, layoffFor: null });
+// Ladder revision 2 rebuilt the overhead press. Old rung -> new rung. Old single-arm
+// press rungs 3-4 go to the new lowering step, so nobody is left pressing before they can.
+const PRESS2 = [0, 1, 2, 3, 3, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
+const blank = () => ({ v: 1, rev: 2, weak: 'left', askedFour: false, ready: false, goal: 3, unit: 'kg', sound: true, count: 0, slots: freshSlots(), sessions: [], body: [], habits: {}, live: null, layoffFor: null });
 const num = (x, lo, hi, d) => (Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d);
 const isDay = k => /^\d{4}-\d\d-\d\d$/.test(k);
 
@@ -9,9 +12,10 @@ const isDay = k => /^\d{4}-\d\d-\d\d$/.test(k);
 export function clean(raw) {
   const s = blank(); if (!raw || typeof raw !== 'object') return s;
   s.ready = !!raw.ready; s.goal = Math.round(num(raw.goal, 2, 4, 3)); s.unit = raw.unit === 'lb' ? 'lb' : 'kg'; s.sound = raw.sound !== false;
+  s.weak = ['left', 'right', 'even'].includes(raw.weak) ? raw.weak : 'left'; s.askedFour = !!raw.askedFour;
   s.count = Math.round(num(raw.count, 0, 1e5, 0));
   s.layoffFor = isDay(raw.layoffFor) ? raw.layoffFor : null;
-  const slots = o => Object.fromEntries(SLOT_IDS.map(k => [k, { rung: Math.round(num(o?.[k]?.rung, 0, SLOTS[k].ladder.length - 1, 0)), wins: Math.round(num(o?.[k]?.wins, 0, 2, 0)), hards: Math.round(num(o?.[k]?.hards, 0, 2, 0)) }]));
+  const slots = o0 => { const o = { ...o0 }; if (raw.rev !== 2 && o.press) o.press = { ...o.press, rung: PRESS2[Math.round(num(o.press.rung, 0, 15, 0))] }; return Object.fromEntries(SLOT_IDS.map(k => [k, { rung: Math.round(num(o?.[k]?.rung, 0, SLOTS[k].ladder.length - 1, 0)), wins: Math.round(num(o?.[k]?.wins, 0, 2, 0)), hards: Math.round(num(o?.[k]?.hards, 0, 2, 0)) }])); };
   s.slots = slots(raw.slots);
   s.sessions = (Array.isArray(raw.sessions) ? raw.sessions : []).filter(x => isDay(x?.date) && DAYS[x.day]).map(x => ({
     date: x.date, day: x.day, easy: !!x.easy, short: !!x.short, mins: num(x.mins, 0, 600, 0), kg: num(x.kg, 0, 1e5, 0),

@@ -13,7 +13,7 @@ GitHub Pages on a free account needs a public repository. The code is public the
 `npm start`, then open http://localhost:8016. `npm test` checks the training engine. `npm run check-videos` checks every YouTube id.
 
 ## How progression works
-Two alternating days: A is squat, floor press, swing; B is get-up, overhead press, row. Each lift has a ladder in `js/program.js`. Two solid sessions (or one easy one) climb a rung. Two hard sessions, or pain, step down. Every fourth block of three sessions is easy. Time off steps you down gently.
+Two alternating days: A is squat, floor press, swing; B is get-up, overhead press, row. Each lift has a ladder in `js/program.js`. Two solid sessions (or one easy one) climb a rung. Two hard sessions, or pain, step down. The last three sessions of every twelve are easy. Time off steps you down gently. The weaker side goes first and sets the reps (change it in Progress > Settings).
 
 ## Files
 - `js/program.js`: moves, ladders, progression rules (pure, tested)

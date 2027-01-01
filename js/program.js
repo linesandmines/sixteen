@@ -19,6 +19,8 @@ export const MOVES = {
   lunge:    { name: 'Racked step-back lunge', kb: 24, yt: 'hCPFcyzi1mY', sec: 4, side: true, cues: ['Hold the bell in the rack. Step back with the opposite leg.', 'Keep your spine vertical and lower the knee softly.', 'Push the front foot through the floor to stand.'] },
   rackup:   { name: 'Two hands up, one hand down', kb: 8, yt: 'eMkDP9VmMc0', sec: 5, side: true, cues: ['Use both hands to bring the bell to your shoulder.', 'Lower it with one hand, slowly.', 'This teaches the rack before the clean.'] },
   press2:   { name: 'Seated two-hand press', kb: 49, yt: 'nU-gdg0pAGg', sec: 3.5, cues: ['Sit tall on the floor or a chair, both hands on the bell.', 'Press overhead until your arms are straight.', 'Ribs down. Don’t lean back to finish.'] },
+  lower:    { name: 'Slow press lowering', src: 'added', why: 'This step isn’t from Wildman. Lowering a bell you can’t press cleanly yet builds the strength and control to press it.', sec: 7, side: true, cues: ['Press the bell up with both hands. Get steady, then let one go.', 'Lower to your shoulder for four slow seconds.', 'Keep your free hand close. If it wobbles, help straight away.'] },
+  pushpress:{ name: 'Push press', kb: 44, yt: 'mRAV8-JVYX8', sec: 5, side: true, cues: ['Dip your knees a little, then drive up with your legs.', 'Lock out and hold for a second. No wobble, no next rep.', 'Lower slowly. That’s the part that builds your press.'] },
   press:    { name: 'Single-arm press', kb: 14, yt: 'XHkI03S6Pls', short: 'ipCu9y7Tank', sec: 4, side: true, cues: ['Squeeze the handle, glutes and belly before you press.', 'Press up in a slight arc to a straight arm.', 'Lower it as if you were pulling it down.'] },
   clean:    { name: 'Swing clean', kb: 12, yt: '_nIsSXWs5iU', sec: 3, side: true, cues: ['Same hips as a swing, elbow close to your ribs.', 'Slide your hand around the bell. It shouldn’t bang your wrist.'] },
   cap:      { name: 'Clean & press', kb: 17, yt: 'SSxB3m5qRas', short: 'eaQPi0LDoE0', sec: 5, side: true, cues: ['Clean, settle in the rack, then press.', 'Pause for a breath at the shoulder on every rep.'] },
@@ -53,12 +55,16 @@ export const SLOTS = {
   ground: { name: 'Get-up', works: 'Belly, shoulders, whole body', ladder: [
     r('elbow0',3,3,45), r('elbow',3,2,60), r('elbow',3,3,60), r('elbow',4,3,60),
     r('tgu0',3,1,45), r('tgu0',5,1,30),
-    r('hkcap',3,4,60,['press',9]), r('hkcap',4,5,60),
+    r('hkcap',3,4,60,['press','cap']), r('hkcap',4,5,60),
     r('tgu',3,1,60), r('tgu',5,1,60), r('tgu',5,1,40), r('tgu',5,1,30) ] },
+  // Long on purpose: the strict press at 16 kg is this user's weakest link.
+  // Changing the order or length needs a migration in store.js.
   press: { name: 'Overhead press', works: 'Shoulders, arms', ladder: [
     r('rackup',3,4,60), r('press2',3,6,60), r('press2',4,8,60),
-    r('press',3,3,75), r('press',4,3,75), r('press',5,3,60), r('press',5,4,60),
-    r('clean',4,5,60,['hinge',8]), r('clean',5,6,60),
+    r('lower',3,3,75), r('lower',4,4,75),
+    r('pushpress',3,3,90), r('pushpress',4,5,90),
+    r('press',5,1,90), r('press',5,2,90), r('press',4,3,90), r('press',5,4,75),
+    r('clean',4,5,60,['hinge','saswing']), r('clean',5,6,60),
     r('cap',4,3,75), r('cap',5,3,60), r('cap',5,4,60), r('cap',5,5,60), r('cap',6,5,60), r('cap',6,5,45), r('cap',7,5,45) ] },
   pull: { name: 'Row', works: 'Upper back, biceps', ladder: [
     r('row',3,8,60), r('row',4,8,60), r('row',4,10,60), r('row',5,10,60), r('row',5,12,45),
@@ -76,7 +82,7 @@ export const WARMUP = [ { m: 'atw', text: '10 each direction' }, { m: 'halo', te
 export const START = {
   new:     { squat: 0, push: 0, hinge: 0, ground: 0, press: 0, pull: 0 },
   back:    { squat: 1, push: 1, hinge: 1, ground: 0, press: 1, pull: 1 },
-  current: { squat: 3, push: 2, hinge: 3, ground: 1, press: 3, pull: 2 },
+  current: { squat: 3, push: 2, hinge: 3, ground: 1, press: 9, pull: 2 },
 };
 export const freshSlots = (level = 'new') =>
   Object.fromEntries(SLOT_IDS.map(s => [s, { rung: START[level][s], wins: 0, hards: 0 }]));
@@ -88,7 +94,7 @@ export const dayFor = count => (count % 2 ? 'B' : 'A');
 export const wins2 = 2; // solid sessions needed to climb
 export function gate(slot, rung, slots) {
   const n = SLOTS[slot].ladder[rung]?.needs;
-  return n && slots[n[0]].rung < n[1] ? { slot: n[0], move: SLOTS[n[0]].ladder[n[1]].m } : null;
+  return n && slots[n[0]].rung < SLOTS[n[0]].ladder.findIndex(b => b.m === n[1]) ? { slot: n[0], move: n[1] } : null;
 }
 
 // Apply one result. rating: 'easy' | 'solid' | 'hard' | 'pain'
